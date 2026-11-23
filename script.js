@@ -56,12 +56,10 @@ const saveScheduleBtn = document.querySelector("#saveScheduleBtn");
 const modalContentCard = document.querySelector(".modal_card");
 const toastNotification = document.querySelector("#toastNotification");
 
-// 네비게이션 바
+// 네비게이션 및 필터 DOM 요소
 const navLinks = document.querySelectorAll("#mainNavList a");
 const pageSections = document.querySelectorAll("main section[id]");
 const stickyNav = document.querySelector(".sticky_nav");
-
-//필터
 const scheduleFilterGroup = document.querySelector("#scheduleFilterGroup");
 const filterResultInfo = document.querySelector("#filterResultInfo");
 const mobileMenuBtn = document.querySelector("#mobileMenuBtn");
@@ -80,6 +78,7 @@ let viewDate = new Date();
 let currentViewMode = window.innerWidth <= 768 ? "week" : "month";
 let isSubmitTag = false;
 let selectedFilterTag = "ALL";
+let lastFocusedElement = null; // 모달 닫힘 후 복귀할 포커스 요소
 
 const TAG_COLOR_KEYS = ["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"];
 
@@ -189,8 +188,9 @@ function validateScheduleInput() {
 
 scheduleText.addEventListener("input", validateScheduleInput);
 
-// 모달 열기
+// 모달 열기 (초점 저장 포함)
 function openScheduleModal(dateKey, displayDateStr) {
+  lastFocusedElement = document.activeElement;
   selectedDateKey = dateKey;
   modalDateTitle.textContent = `${displayDateStr} 일정 관리`;
 
@@ -220,7 +220,7 @@ function openScheduleModal(dateKey, displayDateStr) {
   scheduleText.focus();
 }
 
-// 모달 닫기
+// 모달 닫기 (이전 초점 복귀 포함)
 function closeScheduleModal() {
   scheduleModal.hidden = true;
   selectedDateKey = null;
@@ -229,6 +229,10 @@ function closeScheduleModal() {
   modalContentCard.classList.remove("submitting");
   saveScheduleBtn.disabled = false;
   saveScheduleBtn.textContent = "일정 저장";
+
+  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+    lastFocusedElement.focus();
+  }
 }
 
 // 모달 내 기존 일정 렌더링 및 삭제
@@ -245,20 +249,31 @@ function renderExistingSchedules(dateKey) {
   list.forEach((item, index) => {
     const li = document.createElement("li");
     li.className = `existing_schedule_item tag-${item.color}`;
+    li.setAttribute("tabindex", "0");
+    li.setAttribute("role", "button");
+    li.setAttribute("aria-label", `${item.tag} 태그 일정: ${item.text}, 클릭 또는 엔터로 삭제`);
     li.innerHTML = `
       <span>[${item.tag}] ${item.text}</span>
       <span class="delete_hint">삭제</span>
     `;
 
-    li.addEventListener("click", () => {
+    const handleDelete = () => {
       if (confirm(`'${item.text}' 일정을 삭제하시겠어요?`)) {
         Schedules[dateKey].splice(index, 1);
         if (Schedules[dateKey].length === 0) {
           delete Schedules[dateKey];
         }
-        renderCalendar();
+        updateFilterUI();
         renderExistingSchedules(dateKey);
         validateScheduleInput();
+      }
+    };
+
+    li.addEventListener("click", handleDelete);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleDelete();
       }
     });
 
@@ -339,7 +354,7 @@ scheduleForm.addEventListener("submit", (e) => {
       console.error("일정 등록 중 오류:", err);
       showToast("일정 저장 중 오류가 발생했습니다.", "error");
     } finally {
-      renderCalendar();
+      updateFilterUI();
       closeScheduleModal();
     }
   }, 350);
@@ -349,6 +364,13 @@ closeScheduleModalBtn.addEventListener("click", closeScheduleModal);
 cancelScheduleBtn.addEventListener("click", closeScheduleModal);
 scheduleModal.addEventListener("click", (e) => {
   if (e.target === scheduleModal) closeScheduleModal();
+});
+
+// 전역 ESC 키로 모달 닫기
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !scheduleModal.hidden) {
+    closeScheduleModal();
+  }
 });
 
 // 태그 생성
@@ -383,6 +405,7 @@ function handleTagSubmit(event) {
     Tags[tagName] = randomColor;
     tagMessage.textContent = makeTagsMessage(tagName, true);
     addCreateDOM(tagName, randomColor);
+    updateFilterUI();
     lockSubmitButton();
   }
 
@@ -404,6 +427,13 @@ function createCalendarCell(year, month, date, isOtherMonth = false) {
 
   const today = new Date();
   const dateKey = formatDateKey(year, month, date);
+  const displayStr = `${year}년 ${month + 1}월 ${date}일`;
+  const daySchedules = Schedules[dateKey] || [];
+
+  // 키보드 접근성 속성
+  li.setAttribute("tabindex", "0");
+  li.setAttribute("role", "button");
+  li.setAttribute("aria-label", `${displayStr}, 등록된 일정 ${daySchedules.length}건`);
 
   const numSpan = document.createElement("span");
   numSpan.className = "date_num";
@@ -418,8 +448,6 @@ function createCalendarCell(year, month, date, isOtherMonth = false) {
     li.classList.add("is-today");
   }
 
-  const daySchedules = Schedules[dateKey] || [];
-
   if (selectedFilterTag !== "ALL") {
     const hasMatchedTag = daySchedules.some(item => item.tag === selectedFilterTag);
     if (hasMatchedTag) {
@@ -433,19 +461,22 @@ function createCalendarCell(year, month, date, isOtherMonth = false) {
   const badgeUl = document.createElement("ul");
   badgeUl.className = "schedule_badge_list";
 
-  if (Schedules[dateKey]) {
-    Schedules[dateKey].forEach(item => {
-      const badgeLi = document.createElement("li");
-      badgeLi.className = `schedule_badge tag-${item.color}`;
-      badgeLi.textContent = item.text;
-      badgeUl.appendChild(badgeLi);
-    });
-  }
+  daySchedules.forEach(item => {
+    const badgeLi = document.createElement("li");
+    badgeLi.className = `schedule_badge tag-${item.color}`;
+    badgeLi.textContent = item.text;
+    badgeUl.appendChild(badgeLi);
+  });
   li.appendChild(badgeUl);
 
-  li.addEventListener("click", () => {
-    const displayStr = `${year}년 ${month + 1}월 ${date}일`;
-    openScheduleModal(dateKey, displayStr);
+  const handleOpen = () => openScheduleModal(dateKey, displayStr);
+
+  li.addEventListener("click", handleOpen);
+  li.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleOpen();
+    }
   });
 
   return li;
@@ -542,12 +573,20 @@ function renderCalendar() {
       daySchedules.forEach(item => {
         const cardLi = document.createElement("li");
         cardLi.className = `day_schedule_card tag-${item.color}`;
+        cardLi.setAttribute("tabindex", "0");
+        cardLi.setAttribute("role", "button");
+        cardLi.setAttribute("aria-label", `${item.tag} 일정 ${item.text}, 클릭 또는 엔터로 관리`);
         cardLi.innerHTML = `
           <span><span class="card_badge">${item.tag}</span>${item.text}</span>
           <span class="delete_hint" style="font-size:12px; color:var(--text-sub);">관리 / 삭제</span>
         `;
-        cardLi.addEventListener("click", () => {
-          openScheduleModal(dateKey, displayDateStr);
+        const handleOpen = () => openScheduleModal(dateKey, displayDateStr);
+        cardLi.addEventListener("click", handleOpen);
+        cardLi.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleOpen();
+          }
         });
         cardListEl.appendChild(cardLi);
       });
@@ -773,6 +812,10 @@ themeButton.addEventListener("click", () => {
   document.body.classList.toggle("night-mode");
   const isNightMode = document.body.classList.contains("night-mode");
   themeButton.textContent = isNightMode ? "🌙" : "☀️";
+  themeButton.setAttribute(
+    "aria-label",
+    isNightMode ? "테마 전환 (현재 다크 모드)" : "테마 전환 (현재 라이트 모드)"
+  );
 });
 
 tagForm.addEventListener("submit", handleTagSubmit);
@@ -822,6 +865,7 @@ window.addEventListener("resize", () => {
   }
 });
 
+// 네비게이션 및 모바일 메뉴
 function setActiveNavByHash(hash) {
   const targetHash = hash && document.querySelector(hash) ? hash : "#about";
 
@@ -834,9 +878,25 @@ function setActiveNavByHash(hash) {
   });
 }
 
+function toggleMobileMenu(forceClose = false) {
+  if (!mobileMenuBtn || !mainNavList) return;
+
+  const isCurrentlyOpen = mainNavList.classList.contains("is-open");
+  const shouldOpen = forceClose ? false : !isCurrentlyOpen;
+
+  mainNavList.classList.toggle("is-open", shouldOpen);
+  mobileMenuBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+  mobileMenuBtn.textContent = shouldOpen ? "메뉴 닫기" : "메뉴 열기";
+}
+
+if (mobileMenuBtn) {
+  mobileMenuBtn.addEventListener("click", () => toggleMobileMenu());
+}
+
 navLinks.forEach(link => {
   link.addEventListener("click", () => {
     setActiveNavByHash(link.getAttribute("href"));
+    toggleMobileMenu(true);
   });
 });
 
@@ -883,6 +943,7 @@ function initNavigation() {
   }
 }
 
+// 필터 버튼 및 결과 안내
 function renderFilterButtons() {
   scheduleFilterGroup.innerHTML = "";
 
@@ -937,30 +998,6 @@ function updateFilterResultInfo() {
   }
 }
 
-function toggleMobileMenu(forceClose = false) {
-  if (!mobileMenuBtn || !mainNavList) return;
-
-  const isCurrentlyOpen = mainNavList.classList.contains("is-open");
-  const shouldOpen = forceClose ? false : !isCurrentlyOpen;
-
-  mainNavList.classList.toggle("is-open", shouldOpen);
-  mobileMenuBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-  mobileMenuBtn.textContent = shouldOpen ? "메뉴 닫기" : "메뉴 열기";
-}
-
-if (mobileMenuBtn) {
-  mobileMenuBtn.addEventListener("click", () => toggleMobileMenu());
-}
-
-navLinks.forEach(link => {
-  link.addEventListener("click", () => {
-    setActiveNavByHash(link.getAttribute("href"));
-    toggleMobileMenu(true);
-  });
-});
-
-updateFilterUI();
-
 function updateFilterUI() {
   renderFilterButtons();
   updateFilterResultInfo();
@@ -970,6 +1007,6 @@ function updateFilterUI() {
 // 초기 실행
 switchCalendarView(currentViewMode);
 renderInitialTags();
-renderCalendar();
+updateFilterUI();
 checkOnboardingStatus();
 initNavigation();
