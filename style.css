@@ -1310,6 +1310,75 @@ body.scroll-lock {
     touch-action: none !important;
 }
 
+.ui_accordion {
+    margin-top: 24px;
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--bg-card);
+    transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+
+.accordion_item + .accordion_item {
+    border-top: 1px solid var(--input-border);
+}
+
+.accordion_heading {
+    margin: 0;
+    font-size: 16px;
+}
+
+.accordion_trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background-color: transparent;
+    color: var(--text-main);
+    border: none;
+    border-radius: 0;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.accordion_trigger:hover {
+    background-color: rgba(139, 95, 191, 0.08);
+}
+
+.accordion_trigger[aria-expanded="true"] {
+    color: var(--accent-purple);
+    background-color: rgba(139, 95, 191, 0.06);
+}
+
+.accordion_icon {
+    font-size: 18px;
+    font-weight: 800;
+    transition: transform 0.25s ease;
+}
+
+.accordion_trigger[aria-expanded="true"] .accordion_icon {
+    transform: rotate(45deg); 
+}
+
+.accordion_panel {
+    padding: 16px 20px;
+    background-color: var(--bg-page);
+    border-top: 1px dashed var(--input-border);
+    animation: fadeIn 0.2s ease-out;
+}
+
+.accordion_panel p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-main);
+}
+
+
 /* 모바일 반응형 (768px 이하) */
 @media (max-width: 768px) {
     body {
