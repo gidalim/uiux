@@ -998,6 +998,71 @@ function updateFilterResultInfo() {
   }
 }
 
+function initAccordions() {
+  const accordions = document.querySelectorAll("[data-accordion]");
+
+  accordions.forEach(accordion => {
+    const triggers = accordion.querySelectorAll(".accordion_trigger");
+
+    triggers.forEach(trigger => {
+      trigger.addEventListener("click", () => {
+        const isExpanded = trigger.getAttribute("aria-expanded") === "true";
+        const targetPanelId = trigger.getAttribute("aria-controls");
+        const targetPanel = document.getElementById(targetPanelId);
+        const iconSpan = trigger.querySelector(".accordion_icon");
+
+        const nextState = !isExpanded;
+        trigger.setAttribute("aria-expanded", String(nextState));
+        if (targetPanel) targetPanel.hidden = !nextState;
+        if (iconSpan) iconSpan.textContent = nextState ? "−" : "+";
+      });
+    });
+  });
+}
+
+function initTabListKeyboard() {
+  const tabLists = document.querySelectorAll('[role="tablist"]');
+
+  tabLists.forEach(tabList => {
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+
+    tabList.addEventListener("keydown", (e) => {
+      const currentIndex = tabs.indexOf(document.activeElement);
+      if (currentIndex === -1) return;
+
+      let nextIndex = null;
+      if (e.key === "ArrowRight") {
+        nextIndex = (currentIndex + 1) % tabs.length;
+      } else if (e.key === "ArrowLeft") {
+        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+      }
+
+      if (nextIndex !== null) {
+        e.preventDefault();
+        tabs[nextIndex].focus();
+        tabs[nextIndex].click();
+      }
+    });
+  });
+}
+
+function initModalSystem() {
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-modal-close]")) {
+      if (!scheduleModal.hidden) closeScheduleModal();
+      if (!onboardingIntro.hidden) completeOnboarding();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!scheduleModal.hidden) closeScheduleModal();
+      if (!onboardingIntro.hidden) completeOnboarding();
+    }
+  });
+}
+
+
 function updateFilterUI() {
   renderFilterButtons();
   updateFilterResultInfo();
@@ -1010,3 +1075,6 @@ renderInitialTags();
 updateFilterUI();
 checkOnboardingStatus();
 initNavigation();
+initAccordions();
+initTabListKeyboard();
+initModalSystem();
