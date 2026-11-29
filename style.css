@@ -924,37 +924,20 @@ body.night-mode .tagList li {
     font-size: 14px !important;
     font-weight: 600;
     border-radius: 8px;
-    cursor: pointer;
-    flex: initial !important; 
-}
-
-.modal_actions .btn_secondary {
-    background-color: var(--bg-card);
-    color: var(--text-main);
-    border: 1px solid var(--input-border);
+    flex: initial !important;
 }
 
 .modal_actions .btn_secondary:hover {
     background-color: var(--input-border);
 }
 
-.modal_actions .btn_primary {
-    background-color: var(--primary-btn);
-    color: #ffffff;
-    border: none;
-}
-
-.modal_actions .btn_primary:hover:not(:disabled) {
-    background-color: var(--primary-btn-hover);
-}
-
 .modal_actions button:disabled,
 .modal_actions .btn_primary:disabled {
-    background-color: var(--input-border) !important; 
+    background-color: var(--input-border) !important;
     color: var(--text-sub) !important;
-    opacity: 0.55 !important;                          
-    cursor: not-allowed !important;                   
-    pointer-events: none;                              
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
     transform: none !important;
     box-shadow: none !important;
 }
@@ -1357,7 +1340,7 @@ body.scroll-lock {
 .accordion_icon {
     font-size: 18px;
     font-weight: 800;
-    transition: transform 0.25s ease;
+    line-height: 1;
 }
 
 .accordion_trigger[aria-expanded="true"] .accordion_icon {
