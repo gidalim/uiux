@@ -100,18 +100,7 @@ function formatDateKey(year, month, date) {
   return `${year}-${m}-${d}`;
 }
 
-const _initToday = new Date();
-const _todayKey = formatDateKey(_initToday.getFullYear(), _initToday.getMonth(), _initToday.getDate());
-
-let Schedules = {
-  [_todayKey]: [
-    { text: "UI/UX 과제 제출하기", tag: "과제", color: "green" },
-    { text: "웹 프로그래밍 강의 수강", tag: "강의", color: "blue" }
-  ],
-  "2026-10-25": [
-    { text: "UI/UX 중간 과제 제출", tag: "과제", color: "green" }
-  ]
-};
+let Schedules = {};
 
 function makeTagsMessage(tagName, createdTag) {
   return createdTag ? `'${tagName}' 태그를 생성했어요.` : `'${tagName}' 태그가 이미 존재해요.`;
