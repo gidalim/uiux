@@ -60,6 +60,15 @@ const filterResultInfo = document.querySelector("#filterResultInfo");
 const mobileMenuBtn = document.querySelector("#mobileMenuBtn");
 const mainNavList = document.querySelector("#mainNavList");
 
+
+// 복구 로직
+
+const draftStatus = document.querySelector("#draftStatus");
+const draftDiscardBtn = document.querySelector("#draftDiscardBtn");
+const DRAFT_KEY = "calendar-schedule-draft-v1";
+let selectedDisplayDateStr = "";
+let isScheduleSubmitting = false;
+
 let toastTimer = null;
 
 let Tags = {
@@ -193,10 +202,12 @@ function openCommonModal(modalEl, focusTarget = null) {
 
 function closeCommonModal(modalEl) {
   if (!modalEl || modalEl.hidden) return;
+  if (modalEl.id === "scheduleModal" && isScheduleSubmitting) return;
   modalEl.hidden = true;
 
   if (modalEl.id === "scheduleModal") {
     selectedDateKey = null;
+    selectedDisplayDateStr = "";
     scheduleFeedbackMsg.hidden = true;
     modalContentCard.classList.remove("submitting");
     saveScheduleBtn.textContent = "일정 저장";
@@ -250,13 +261,17 @@ function initGlobalClickAndKeySystem() {
 }
 
 // 일정 모달 열기
-function openScheduleModal(dateKey, displayDateStr) {
+function openScheduleModal(dateKey, displayDateStr, isRestoring = false) {
   selectedDateKey = dateKey;
+  selectedDisplayDateStr = displayDateStr;
   modalDateTitle.textContent = `${displayDateStr} 일정 관리`;
 
   scheduleText.value = "";
   scheduleCharCount.textContent = "0 / 20자";
   scheduleFeedbackMsg.hidden = true;
+  draftStatus.textContent = "";
+  draftDiscardBtn.hidden = true;
+  draftDiscardBtn.disabled = false;
 
   modalContentCard.classList.remove("submitting");
   saveScheduleBtn.disabled = true;
@@ -276,6 +291,16 @@ function openScheduleModal(dateKey, displayDateStr) {
   });
 
   renderExistingSchedules(dateKey);
+
+  if (!isRestoring) {
+    const savedDraft = readDraft();
+    if (savedDraft && savedDraft.dateKey === dateKey) {
+      applyDraftToForm(savedDraft);
+      draftStatus.textContent = "작성 중이던 내용을 불러왔어요. 이어서 작성하세요.";
+      draftDiscardBtn.hidden = false;
+    }
+  }
+
   openCommonModal(scheduleModal, scheduleText);
 }
 
@@ -328,6 +353,7 @@ function renderExistingSchedules(dateKey) {
 // 일정 등록 폼 제출
 scheduleForm.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (isScheduleSubmitting) return;
 
   const checkResult = validateScheduleInput();
   if (!checkResult.valid) {
@@ -353,7 +379,9 @@ scheduleForm.addEventListener("submit", (e) => {
   }
 
   const text = scheduleText.value.trim();
+  isScheduleSubmitting = true;
   saveScheduleBtn.disabled = true;
+  draftDiscardBtn.disabled = true;
   saveScheduleBtn.textContent = "등록 중...";
   showToast("일정을 등록 중이에요...", "success");
   modalContentCard.classList.add("submitting");
@@ -391,12 +419,21 @@ scheduleForm.addEventListener("submit", (e) => {
           color: tagColor
         });
       }
+
+      clearDraft();
+      updateFilterUI();
+      showToast("일정이 저장되었어요!", "success");
+      isScheduleSubmitting = false;
+      draftDiscardBtn.disabled = false;
+      closeCommonModal(scheduleModal);
     } catch (err) {
       console.error("일정 등록 중 오류:", err);
-      showToast("일정 저장 중 오류가 발생했습니다.", "error");
-    } finally {
-      updateFilterUI();
-      closeCommonModal(scheduleModal);
+      isScheduleSubmitting = false;
+      modalContentCard.classList.remove("submitting");
+      saveScheduleBtn.disabled = false;
+      draftDiscardBtn.disabled = false;
+      saveScheduleBtn.textContent = "일정 저장";
+      showToast("일정 저장 중 오류가 발생했습니다. 입력한 내용은 유지돼요.", "error");
     }
   }, 350);
 });
@@ -990,6 +1027,152 @@ function updateFilterResultInfo() {
   }
 }
 
+// 복구 로직
+function getDraftValues() {
+  return {
+    dateKey: selectedDateKey,
+    displayDateStr: selectedDisplayDateStr,
+    viewMode: currentViewMode,
+    text: scheduleText.value,
+    tag: scheduleTagSelect.value,
+    isRange: isRangeCheckbox.checked,
+    endDate: scheduleEndDate.value
+  };
+}
+
+function hasDraftInput(draft) {
+  const defaultTag = Object.keys(Tags)[0] || "";
+  return Boolean(
+    draft.text.trim() !== "" ||
+    (draft.tag && draft.tag !== defaultTag) ||
+    draft.isRange === true
+  );
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* 저장소에 접근할 수 없는 경우 */
+  }
+  draftDiscardBtn.hidden = true;
+  draftStatus.textContent = "";
+}
+
+function saveDraft() {
+  if (!selectedDateKey || scheduleModal.hidden || isScheduleSubmitting) return;
+  const draft = getDraftValues();
+
+  if (!hasDraftInput(draft)) {
+    clearDraft();
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    const savedMessage = "작성 내용을 임시 보관했어요.";
+    if (draftStatus.textContent !== savedMessage) {
+      draftStatus.textContent = savedMessage;
+    }
+    draftDiscardBtn.hidden = false;
+  } catch {
+    draftStatus.textContent = "작성 내용을 임시 보관하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
+  }
+}
+
+function readDraft() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw);
+    if (
+      !draft ||
+      typeof draft.dateKey !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(draft.dateKey) ||
+      typeof draft.text !== "string"
+    ) {
+      return null;
+    }
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function applyDraftToForm(draft) {
+  scheduleText.value = draft.text.slice(0, 20);
+  if (draft.tag && draft.tag in Tags) {
+    scheduleTagSelect.value = draft.tag;
+  }
+
+  isRangeCheckbox.checked = draft.isRange === true;
+  rangeDateArea.hidden = !isRangeCheckbox.checked;
+  scheduleEndDate.disabled = !isRangeCheckbox.checked;
+  if (isRangeCheckbox.checked) {
+    scheduleEndDate.min = draft.dateKey;
+    scheduleEndDate.value =
+      typeof draft.endDate === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(draft.endDate) &&
+      draft.endDate >= draft.dateKey
+        ? draft.endDate
+        : draft.dateKey;
+  } else {
+    scheduleEndDate.value = "";
+  }
+
+  scheduleCharCount.textContent = `${scheduleText.value.length} / 20자`;
+  if (scheduleText.value.length > 0) {
+    validateScheduleInput();
+  }
+}
+
+function restoreDraft() {
+  const draft = readDraft();
+  if (!draft) return false;
+
+  const [y, m, d] = draft.dateKey.split("-").map(Number);
+  if (!Number.isNaN(y) && !Number.isNaN(m) && !Number.isNaN(d)) {
+    viewDate = new Date(y, m - 1, d);
+  }
+  if (["month", "week", "day"].includes(draft.viewMode)) {
+    setActiveCalendarTab(draft.viewMode);
+  } else {
+    renderCalendar();
+  }
+
+  const fallbackDisplay = `${y}년 ${m}월 ${d}일`;
+  openScheduleModal(draft.dateKey, draft.displayDateStr || fallbackDisplay, true);
+  applyDraftToForm(draft);
+
+  draftStatus.textContent = "작성 내용을 불러왔어요. 이어서 작성하세요.";
+  draftDiscardBtn.hidden = false;
+  return true;
+}
+
+scheduleForm.addEventListener("input", saveDraft);
+scheduleForm.addEventListener("change", saveDraft);
+
+draftDiscardBtn.addEventListener("click", () => {
+  if (isScheduleSubmitting) return;
+  clearDraft();
+
+  scheduleText.value = "";
+  scheduleCharCount.textContent = "0 / 20자";
+  scheduleFeedbackMsg.hidden = true;
+  saveScheduleBtn.disabled = true;
+
+  const firstTag = Object.keys(Tags)[0];
+  if (firstTag) scheduleTagSelect.value = firstTag;
+
+  isRangeCheckbox.checked = false;
+  rangeDateArea.hidden = true;
+  scheduleEndDate.disabled = true;
+  scheduleEndDate.value = "";
+
+  draftStatus.textContent = "처음부터 입력할 수 있어요.";
+  scheduleText.focus();
+});
+
 function updateFilterUI() {
   renderFilterButtons();
   updateFilterResultInfo();
@@ -1000,7 +1183,9 @@ function updateFilterUI() {
 setActiveCalendarTab(currentViewMode, false);
 renderInitialTags();
 updateFilterUI();
-checkOnboardingStatus();
 initNavigation();
 initGlobalClickAndKeySystem();
 initTabSystem();
+if (!restoreDraft()) {
+  checkOnboardingStatus();
+}

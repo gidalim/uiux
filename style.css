@@ -1328,6 +1328,47 @@ body.scroll-lock {
     color: var(--text-main);
 }
 
+.draft-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    background-color: var(--bg-card);
+}
+
+.draft-notice p {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-purple);
+}
+
+.draft-notice:has(p:empty) {
+    display: none;
+}
+
+.btn_draft_discard {
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn_draft_discard:hover {
+    background-color: var(--input-border);
+}
+
+.btn_draft_discard:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+
 /* 모바일 반응형 (768px 이하) */
 @media (max-width: 768px) {
     body {
@@ -1505,5 +1546,10 @@ body.scroll-lock {
     .modal_actions button {
         flex: 1; 
         min-height: 42px;
+    }
+
+    
+    .draft-notice {
+        flex-wrap: wrap;
     }
 }
