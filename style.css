@@ -3,7 +3,7 @@
     --bg-card: #F5F3F7;
     --bg-border: #FFFFFF;
     --text-main: #4A4A4A;
-    --text-sub: #666666; /* 명도비 5.74:1 확보 (WCAG AA 충족) */
+    --text-sub: #666666;
     --accent-purple: #9A73B5;
     --primary-btn: #8B5FBF;
     --primary-btn-hover: #61398F;
@@ -26,7 +26,7 @@ body.night-mode {
     --bg-card: #202020;
     --bg-border: #2F2F2F;
     --text-main: #D4D4D4;
-    --text-sub: #B0B0B0; /* 다크 모드 명도비 상향 */
+    --text-sub: #B0B0B0;
     --accent-purple: #B692D6;
     --primary-btn: #734BA3;
     --primary-btn-hover: #5B3884;
@@ -60,7 +60,6 @@ body {
     transition: background-color 0.5s ease, color 0.5s ease;
 }    
 
-/* 키보드 사용자를 위한 본문 바로가기 링크 */
 .skip_link {
     position: absolute;
     top: -100px;
@@ -79,7 +78,6 @@ body {
     top: 16px;
 }
 
-/* 키보드 탐색 시 명확한 초점 표시 */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -223,7 +221,6 @@ p {
     color: var(--text-sub);
 }
 
-/* 기본 폼 및 버튼 */
 input,
 button {
     font: inherit;
@@ -381,7 +378,6 @@ button:active {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 
-/* 선택 상태 비색상 기호 표시 */
 .filter_btn[aria-pressed="true"]::before {
     content: "✓ ";
     font-weight: 900;
@@ -489,7 +485,6 @@ button:active {
     box-shadow: 0 0 8px rgba(154, 115, 181, 0.25);
 }
 
-/* 필터 활성화 시 날짜 셀 강조/흐림 효과 */
 .calendar_box.is-filter-dimmed {
     opacity: 0.35;
 }
@@ -546,10 +541,9 @@ button:active {
 
 /* 일간 모드 */
 .calendar_list.day-mode {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    grid-template-columns: none !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 16px;
     max-width: 640px;
     margin: 0 auto;
@@ -557,8 +551,8 @@ button:active {
 }
 
 .day_view_container {
-    width: 100% !important;
-    max-width: 640px !important;
+    width: 100%;
+    max-width: 640px;
     background-color: var(--bg-card);
     border: 1px solid var(--input-border);
     border-radius: 16px;
@@ -588,17 +582,12 @@ button:active {
 }
 
 .day_view_header .btn_add_day_schedule {
-    width: auto !important;
-    min-height: auto !important;
     font-size: 13px;
     font-weight: 700;
     padding: 8px 14px;
     border-radius: 8px;
     background-color: var(--primary-btn);
     color: #ffffff;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .day_view_header .btn_add_day_schedule:hover {
@@ -606,9 +595,9 @@ button:active {
 }
 
 .day_schedule_card_list {
-    list-style: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    list-style: none;
+    padding: 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 8px; 
@@ -625,11 +614,7 @@ button:active {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     cursor: pointer;
     border: 1px solid rgba(0, 0, 0, 0.06);
-    transition: transform 0.15s ease, 
-                filter 0.15s ease, 
-                background-color 0.5s ease, 
-                color 0.5s ease, 
-                border-color 0.5s ease;
+    transition: transform 0.15s ease, filter 0.15s ease, background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
 }
 
 body.night-mode .day_schedule_card {
@@ -917,29 +902,26 @@ body.night-mode .tagList li {
 }
 
 .modal_actions button {
-    width: auto !important;
     min-width: 80px;
-    min-height: 40px !important;
-    padding: 8px 16px !important;
-    font-size: 14px !important;
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 14px;
     font-weight: 600;
     border-radius: 8px;
-    flex: initial !important;
 }
 
 .modal_actions .btn_secondary:hover {
     background-color: var(--input-border);
 }
 
-.modal_actions button:disabled,
-.modal_actions .btn_primary:disabled {
-    background-color: var(--input-border) !important;
-    color: var(--text-sub) !important;
-    opacity: 0.55 !important;
-    cursor: not-allowed !important;
+.modal_actions button:disabled {
+    background-color: var(--input-border);
+    color: var(--text-sub);
+    opacity: 0.55;
+    cursor: not-allowed;
     pointer-events: none;
-    transform: none !important;
-    box-shadow: none !important;
+    transform: none;
+    box-shadow: none;
 }
 
 .existing_schedule_area {
@@ -991,7 +973,7 @@ body.night-mode .tagList li {
 
 /* 토스트 알림 */
 .toast_notification {
-    display: flex !important;
+    display: flex;
     position: fixed;
     top: 24px;
     left: 50%;
@@ -1003,23 +985,23 @@ body.night-mode .tagList li {
     padding: 10px 20px;
     border-radius: 24px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    z-index: 3000 !important;
+    z-index: 3000;
     opacity: 0;
     transition: transform 0.25s ease, opacity 0.25s ease;
     pointer-events: none;
 }
 
 .toast_notification.is-show {
-    opacity: 1 !important;
-    transform: translateX(-50%) translateY(0) !important;
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }
 
 .toast_notification.toast-error {
-    background-color: #eb5757 !important; 
+    background-color: #eb5757; 
 }
 
 .toast_notification.toast-success {
-    background-color: var(--primary-btn) !important; 
+    background-color: var(--primary-btn); 
 }
 
 /* 개발자 페이지 */
@@ -1293,6 +1275,7 @@ body.scroll-lock {
     touch-action: none !important;
 }
 
+/* 아코디언 */
 .ui_accordion {
     margin-top: 24px;
     border: 1px solid var(--input-border);
@@ -1343,10 +1326,6 @@ body.scroll-lock {
     line-height: 1;
 }
 
-.accordion_trigger[aria-expanded="true"] .accordion_icon {
-    transform: rotate(45deg); 
-}
-
 .accordion_panel {
     padding: 16px 20px;
     background-color: var(--bg-page);
@@ -1360,7 +1339,6 @@ body.scroll-lock {
     line-height: 1.6;
     color: var(--text-main);
 }
-
 
 /* 모바일 반응형 (768px 이하) */
 @media (max-width: 768px) {
@@ -1395,8 +1373,6 @@ body.scroll-lock {
     }
 
     .mobile_menu_btn {
-        width: auto !important;
-        min-height: auto !important;
         padding: 6px 14px;
         font-size: 13px;
         font-weight: 700;
@@ -1444,7 +1420,6 @@ body.scroll-lock {
     }
 
     .calendar_list {
-        grid-template-columns: repeat(7, 1fr);
         gap: 4px;
     }
 
@@ -1459,17 +1434,6 @@ body.scroll-lock {
         min-height: 85px;
         padding: 8px;
         font-size: 14px;
-    }
-
-    .calendar_list.day-mode {
-        display: flex !important;
-        flex-direction: column !important;
-        grid-template-columns: none !important;
-    }
-
-    .day_view_container {
-        width: 100% !important;
-        grid-column: 1 / -1 !important;
     }
 
     form {
@@ -1533,11 +1497,10 @@ body.scroll-lock {
     }
 
     .tutorial_tooltip button {
-        width: auto !important;
-        min-height: auto !important;
-        white-space: nowrap !important;
+        width: auto;
+        min-height: auto;
+        white-space: nowrap;
         margin: 0;
-        cursor: pointer;
     }
 
     .btn_nav {
@@ -1549,7 +1512,6 @@ body.scroll-lock {
     .btn_text {
         font-size: 13px;
         padding: 8px 10px;
-        color: var(--text-sub);
     }
 
     .tooltip_right_btns .btn_primary {
@@ -1568,16 +1530,8 @@ body.scroll-lock {
         padding: 20px 16px;
     }
 
-    .modal_actions {
-        display: flex;
-        flex-direction: row; 
-        justify-content: flex-end;
-        gap: 8px;
-    }
-        
     .modal_actions button {
-        width: auto !important;
-        flex: 1 !important; 
-        min-height: 42px !important;
+        flex: 1; 
+        min-height: 42px;
     }
 }

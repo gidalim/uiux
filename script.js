@@ -1,18 +1,18 @@
-console.log("JavaScript 연결확인");
-
 // DOM 선택자 모음
 const tagForm = document.querySelector("#tag_form");
 const tagNameInput = document.querySelector("#tag_name");
 const tagSubmitButton = document.querySelector("#tagSubmitButton");
 const tagList = document.querySelector("#tagList");
 const tagMessage = document.querySelector("#tagMessage");
+const tagDropdown = document.querySelector("#tagDropdown");
+
 const themeButton = document.querySelector("#themeButton");
 const calendarTitle = document.querySelector("#calendarTitle");
 const calendarList = document.querySelector("#calendarList");
 const prevMonthButton = document.querySelector("#prevMonthButton");
 const nextMonthButton = document.querySelector("#nextMonthButton");
 const calendarWeekdays = document.querySelector(".calendar_weekdays");
-const tagDropdown = document.querySelector("#tagDropdown");
+
 const accessCheckbox = document.querySelector("#accessCheckbox");
 const accessButton = document.querySelector("#accessButton");
 const devAccessForm = document.querySelector("#devAccessForm");
@@ -23,6 +23,7 @@ const githubLinkCard = document.querySelector("#githubLinkCard");
 const onboardingIntro = document.querySelector("#onboardingIntro");
 const startTutorialBtn = document.querySelector("#startTutorialBtn");
 const restartTutorialBtn = document.querySelector("#restartTutorialBtn");
+const tutorialOverlay = document.querySelector("#tutorialOverlay");
 const spotlightBox = document.querySelector("#spotlightBox");
 const tutorialTooltip = document.querySelector("#tutorialTooltip");
 const tutorialStepBadge = document.querySelector("#tutorialStepBadge");
@@ -134,16 +135,13 @@ function showToast(message, type = "success", duration = 2000) {
 // 조건부 기간 체크박스 토글
 isRangeCheckbox.addEventListener("change", (e) => {
   const isChecked = e.target.checked;
-  if (isChecked) {
-    rangeDateArea.hidden = false;
-    scheduleEndDate.disabled = false;
-    if (selectedDateKey) {
-      scheduleEndDate.min = selectedDateKey;
-      scheduleEndDate.value = selectedDateKey;
-    }
+  rangeDateArea.hidden = !isChecked;
+  scheduleEndDate.disabled = !isChecked;
+
+  if (isChecked && selectedDateKey) {
+    scheduleEndDate.min = selectedDateKey;
+    scheduleEndDate.value = selectedDateKey;
   } else {
-    rangeDateArea.hidden = true;
-    scheduleEndDate.disabled = true;
     scheduleEndDate.value = "";
   }
 });
@@ -151,8 +149,7 @@ isRangeCheckbox.addEventListener("change", (e) => {
 // 실시간 입력 및 중복 검증
 function validateScheduleInput() {
   const text = scheduleText.value.trim();
-  const currentLength = scheduleText.value.length;
-  scheduleCharCount.textContent = `${currentLength} / 20자`;
+  scheduleCharCount.textContent = `${scheduleText.value.length} / 20자`;
 
   if (text === "") {
     scheduleFeedbackMsg.textContent = "일정 내용을 1자 이상 입력해 주세요.";
@@ -202,7 +199,6 @@ function closeCommonModal(modalEl) {
     selectedDateKey = null;
     scheduleFeedbackMsg.hidden = true;
     modalContentCard.classList.remove("submitting");
-    saveScheduleBtn.disabled = false;
     saveScheduleBtn.textContent = "일정 저장";
   } else if (modalEl.id === "onboardingIntro") {
     sessionStorage.setItem("calendar_service_visited", "true");
@@ -213,8 +209,9 @@ function closeCommonModal(modalEl) {
   }
 }
 
-function initModalSystem() {
+function initGlobalClickAndKeySystem() {
   document.addEventListener("click", (e) => {
+    // 1. 모달 닫기
     const closeBtn = e.target.closest("[data-modal-close]");
     if (closeBtn) {
       closeCommonModal(closeBtn.closest("[data-modal]"));
@@ -222,6 +219,25 @@ function initModalSystem() {
     }
     if (e.target.matches("[data-modal]")) {
       closeCommonModal(e.target);
+      return;
+    }
+
+    // 2. 아코디언 토글
+    const trigger = e.target.closest(".accordion_trigger");
+    if (trigger) {
+      const nextState = trigger.getAttribute("aria-expanded") !== "true";
+      const targetPanel = document.getElementById(trigger.getAttribute("aria-controls"));
+      const iconSpan = trigger.querySelector(".accordion_icon");
+
+      trigger.setAttribute("aria-expanded", String(nextState));
+      if (targetPanel) targetPanel.hidden = !nextState;
+      if (iconSpan) iconSpan.textContent = nextState ? "−" : "+";
+      return;
+    }
+
+    // 3. 태그 자동완성 드롭다운 외부 클릭 닫기
+    if (!e.target.closest(".tag_input_wrapper")) {
+      tagDropdown.hidden = true;
     }
   });
 
@@ -315,11 +331,10 @@ scheduleForm.addEventListener("submit", (e) => {
 
   const checkResult = validateScheduleInput();
   if (!checkResult.valid) {
-    if (checkResult.reason === "empty") {
-      showToast("일정 내용을 입력해 주세요.", "error");
-    } else if (checkResult.reason === "duplicate") {
-      showToast("중복된 일정이 존재해요.", "error");
-    }
+    showToast(
+      checkResult.reason === "empty" ? "일정 내용을 입력해 주세요." : "중복된 일정이 존재해요.",
+      "error"
+    );
     scheduleText.focus();
     return;
   }
@@ -349,11 +364,11 @@ scheduleForm.addEventListener("submit", (e) => {
   setTimeout(() => {
     try {
       if (isRangeCheckbox.checked) {
-        const startParts = selectedDateKey.split("-").map(Number);
-        const endParts = scheduleEndDate.value.split("-").map(Number);
+        const [sY, sM, sD] = selectedDateKey.split("-").map(Number);
+        const [eY, eM, eD] = scheduleEndDate.value.split("-").map(Number);
 
-        const currentIter = new Date(startParts[0], startParts[1] - 1, startParts[2]);
-        const endLimit = new Date(endParts[0], endParts[1] - 1, endParts[2]);
+        const currentIter = new Date(sY, sM - 1, sD);
+        const endLimit = new Date(eY, eM - 1, eD);
 
         while (currentIter <= endLimit) {
           const k = formatDateKey(currentIter.getFullYear(), currentIter.getMonth(), currentIter.getDate());
@@ -362,7 +377,7 @@ scheduleForm.addEventListener("submit", (e) => {
           if (!Schedules[k].some(item => item.text.toLowerCase() === text.toLowerCase())) {
             Schedules[k].push({
               id: Date.now() + Math.random(),
-              text: text,
+              text,
               tag: selectedTag,
               color: tagColor
             });
@@ -373,7 +388,7 @@ scheduleForm.addEventListener("submit", (e) => {
         if (!Schedules[selectedDateKey]) Schedules[selectedDateKey] = [];
         Schedules[selectedDateKey].push({
           id: Date.now(),
-          text: text,
+          text,
           tag: selectedTag,
           color: tagColor
         });
@@ -410,6 +425,7 @@ function handleTagSubmit(event) {
 
   if (tagName === "") {
     tagMessage.textContent = "태그 입력란이 비어있어요!";
+    tagNameInput.focus();
     return;
   }
 
@@ -430,9 +446,8 @@ function handleTagSubmit(event) {
 
 // 캘린더 렌더링
 function getWeekNumber(date) {
-  const currentDate = date.getDate();
   const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
-  return Math.ceil((currentDate + firstDay) / 7);
+  return Math.ceil((date.getDate() + firstDay) / 7);
 }
 
 function createCalendarCell(year, month, date, isOtherMonth = false) {
@@ -454,11 +469,7 @@ function createCalendarCell(year, month, date, isOtherMonth = false) {
   numSpan.textContent = date;
   li.appendChild(numSpan);
 
-  if (
-    year === today.getFullYear() &&
-    month === today.getMonth() &&
-    date === today.getDate()
-  ) {
+  if (year === today.getFullYear() && month === today.getMonth() && date === today.getDate()) {
     li.classList.add("is-today");
   }
 
@@ -484,7 +495,6 @@ function createCalendarCell(year, month, date, isOtherMonth = false) {
   li.appendChild(badgeUl);
 
   const handleOpen = () => openScheduleModal(dateKey, displayStr);
-
   li.addEventListener("click", handleOpen);
   li.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -536,20 +546,16 @@ function renderCalendar() {
     calendarList.classList.remove("day-mode");
     calendarList.classList.add("week-mode");
 
-    const weekNum = getWeekNumber(viewDate);
-    calendarTitle.textContent = `${currentYear}년 ${currentMonth + 1}월 ${weekNum}주차`;
+    calendarTitle.textContent = `${currentYear}년 ${currentMonth + 1}월 ${getWeekNumber(viewDate)}주차`;
 
-    const currentDay = viewDate.getDay();
     const startOfWeek = new Date(viewDate);
-    startOfWeek.setDate(viewDate.getDate() - currentDay);
+    startOfWeek.setDate(viewDate.getDate() - viewDate.getDay());
 
     for (let i = 0; i < 7; i++) {
       const dayDate = new Date(startOfWeek);
       dayDate.setDate(startOfWeek.getDate() + i);
-
-      const isOther = dayDate.getMonth() !== currentMonth;
       calendarList.appendChild(
-        createCalendarCell(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), isOther)
+        createCalendarCell(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), dayDate.getMonth() !== currentMonth)
       );
     }
   } else {
@@ -558,8 +564,7 @@ function renderCalendar() {
     calendarList.classList.add("day-mode");
 
     const dayNames = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-    const dayStr = dayNames[viewDate.getDay()];
-    calendarTitle.textContent = `${currentYear}년 ${currentMonth + 1}월 ${currentDate}일 (${dayStr})`;
+    calendarTitle.textContent = `${currentYear}년 ${currentMonth + 1}월 ${currentDate}일 (${dayNames[viewDate.getDay()]})`;
 
     const dateKey = formatDateKey(currentYear, currentMonth, currentDate);
     const rawSchedules = Schedules[dateKey] || [];
@@ -570,7 +575,6 @@ function renderCalendar() {
 
     const container = document.createElement("li");
     container.className = "day_view_container";
-
     container.innerHTML = `
       <div class="day_view_header">
         <h4 class="day_info_title">오늘의 집중 일정 (<span>${daySchedules.length}</span>건)</h4>
@@ -619,28 +623,21 @@ function renderCalendar() {
 // ==========================================
 function setActiveCalendarTab(mode) {
   currentViewMode = mode;
-  const viewTabs = document.querySelectorAll('.view_tab_group [role="tab"]');
-
-  viewTabs.forEach(tab => {
+  document.querySelectorAll('.view_tab_group [role="tab"]').forEach(tab => {
     const isSelected = tab.dataset.view === mode;
     tab.setAttribute("aria-selected", String(isSelected));
     tab.setAttribute("tabindex", isSelected ? "0" : "-1");
   });
-
   renderCalendar();
 }
 
 function initTabSystem() {
-  const tabLists = document.querySelectorAll('[role="tablist"]');
-
-  tabLists.forEach(tabList => {
+  document.querySelectorAll('[role="tablist"]').forEach(tabList => {
     const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
 
     tabList.addEventListener("click", (e) => {
       const clickedTab = e.target.closest('[role="tab"]');
-      if (!clickedTab) return;
-
-      if (clickedTab.dataset.view) {
+      if (clickedTab?.dataset.view) {
         setActiveCalendarTab(clickedTab.dataset.view);
       }
     });
@@ -650,11 +647,8 @@ function initTabSystem() {
       if (currentIndex === -1) return;
 
       let nextIndex = null;
-      if (e.key === "ArrowRight") {
-        nextIndex = (currentIndex + 1) % tabs.length;
-      } else if (e.key === "ArrowLeft") {
-        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-      }
+      if (e.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
 
       if (nextIndex !== null) {
         e.preventDefault();
@@ -665,29 +659,10 @@ function initTabSystem() {
   });
 }
 
-// ==========================================
-// 재사용 UI 컴포넌트 3: 공통 아코디언(Accordion) 시스템
-// ==========================================
-function initAccordionSystem() {
-  document.addEventListener("click", (e) => {
-    const trigger = e.target.closest(".accordion_trigger");
-    if (!trigger) return;
-
-    const isExpanded = trigger.getAttribute("aria-expanded") === "true";
-    const targetPanel = document.getElementById(trigger.getAttribute("aria-controls"));
-    const iconSpan = trigger.querySelector(".accordion_icon");
-
-    const nextState = !isExpanded;
-    trigger.setAttribute("aria-expanded", String(nextState));
-    if (targetPanel) targetPanel.hidden = !nextState;
-    if (iconSpan) iconSpan.textContent = nextState ? "−" : "+";
-  });
-}
-
+// 태그 자동완성 드롭다운
 function renderTagDropdown(filterKeyword = "") {
   tagDropdown.innerHTML = "";
   const keyword = filterKeyword.toLowerCase().trim();
-
   const matchedTags = Object.entries(Tags).filter(([tagName]) =>
     tagName.toLowerCase().includes(keyword)
   );
@@ -703,18 +678,15 @@ function renderTagDropdown(filterKeyword = "") {
       const li = document.createElement("li");
       li.textContent = tagName;
       li.classList.add(`tag-${colorKey}`);
-
       li.addEventListener("mousedown", (e) => {
         e.preventDefault();
         tagNameInput.value = tagName;
         tagDropdown.hidden = true;
         tagNameInput.focus();
       });
-
       tagDropdown.appendChild(li);
     });
   }
-
   tagDropdown.hidden = false;
 }
 
@@ -755,16 +727,11 @@ function completeOnboarding() {
   onboardingIntro.hidden = true;
   tutorialOverlay.hidden = true;
   document.body.classList.remove("scroll-lock");
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function checkOnboardingStatus() {
-  const hasVisited = sessionStorage.getItem("calendar_service_visited");
-  if (!hasVisited) {
+  if (!sessionStorage.getItem("calendar_service_visited")) {
     openCommonModal(onboardingIntro);
   }
 }
@@ -779,13 +746,11 @@ function updateSpotlightPosition(targetEl, step) {
 
   if (window.innerWidth > 768) {
     if (step.position === "bottom") {
-      const topPos = Math.min(window.innerHeight - 220, rect.bottom + 16);
-      tutorialTooltip.style.top = `${topPos}px`;
+      tutorialTooltip.style.top = `${Math.min(window.innerHeight - 220, rect.bottom + 16)}px`;
       tutorialTooltip.style.left = `${Math.max(20, rect.left)}px`;
     } else {
       const tooltipHeight = tutorialTooltip.offsetHeight || 190;
-      const topPos = Math.max(20, rect.top - tooltipHeight - 16);
-      tutorialTooltip.style.top = `${topPos}px`;
+      tutorialTooltip.style.top = `${Math.max(20, rect.top - tooltipHeight - 16)}px`;
       tutorialTooltip.style.left = `${Math.max(20, rect.left)}px`;
     }
   } else {
@@ -807,33 +772,26 @@ function renderTutorialStep(stepIndex) {
   nextStepBtn.textContent = stepIndex === TUTORIAL_STEPS.length - 1 ? "완료" : "다음";
 
   const targetRect = targetEl.getBoundingClientRect();
-  const absoluteTargetTop = window.scrollY + targetRect.top;
-  const middleScroll = absoluteTargetTop - (window.innerHeight / 2) + (targetRect.height / 2);
-  const targetScrollTop = Math.max(0, middleScroll);
-
-  let scrollTimeout = null;
-
-  function onScrollFinished() {
-    window.removeEventListener("scroll", handleScroll);
-    updateSpotlightPosition(targetEl, step);
-  }
-
-  function handleScroll() {
-    clearTimeout(scrollTimeout);
-    scrollTimeout = setTimeout(onScrollFinished, 60);
-  }
+  const targetScrollTop = Math.max(0, window.scrollY + targetRect.top - (window.innerHeight / 2) + (targetRect.height / 2));
 
   if (Math.abs(window.scrollY - targetScrollTop) < 5) {
     updateSpotlightPosition(targetEl, step);
-  } else {
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    scrollTimeout = setTimeout(onScrollFinished, 200);
-
-    window.scrollTo({
-      top: targetScrollTop,
-      behavior: "smooth"
-    });
+    return;
   }
+
+  let scrollTimeout = null;
+  const onScrollFinished = () => {
+    window.removeEventListener("scroll", handleScroll);
+    updateSpotlightPosition(targetEl, step);
+  };
+  const handleScroll = () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(onScrollFinished, 60);
+  };
+
+  window.addEventListener("scroll", handleScroll, { passive: true });
+  scrollTimeout = setTimeout(onScrollFinished, 200);
+  window.scrollTo({ top: targetScrollTop, behavior: "smooth" });
 }
 
 function goToNextStep() {
@@ -854,24 +812,16 @@ function goToPrevStep() {
 
 // 공통 이벤트 리스너
 prevMonthButton.addEventListener("click", () => {
-  if (currentViewMode === "month") {
-    viewDate.setMonth(viewDate.getMonth() - 1);
-  } else if (currentViewMode === "week") {
-    viewDate.setDate(viewDate.getDate() - 7);
-  } else {
-    viewDate.setDate(viewDate.getDate() - 1);
-  }
+  if (currentViewMode === "month") viewDate.setMonth(viewDate.getMonth() - 1);
+  else if (currentViewMode === "week") viewDate.setDate(viewDate.getDate() - 7);
+  else viewDate.setDate(viewDate.getDate() - 1);
   renderCalendar();
 });
 
 nextMonthButton.addEventListener("click", () => {
-  if (currentViewMode === "month") {
-    viewDate.setMonth(viewDate.getMonth() + 1);
-  } else if (currentViewMode === "week") {
-    viewDate.setDate(viewDate.getDate() + 7);
-  } else {
-    viewDate.setDate(viewDate.getDate() + 1);
-  }
+  if (currentViewMode === "month") viewDate.setMonth(viewDate.getMonth() + 1);
+  else if (currentViewMode === "week") viewDate.setDate(viewDate.getDate() + 7);
+  else viewDate.setDate(viewDate.getDate() + 1);
   renderCalendar();
 });
 
@@ -888,12 +838,6 @@ themeButton.addEventListener("click", () => {
 tagForm.addEventListener("submit", handleTagSubmit);
 tagNameInput.addEventListener("focus", () => renderTagDropdown(tagNameInput.value));
 tagNameInput.addEventListener("input", (e) => renderTagDropdown(e.target.value));
-
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".tag_input_wrapper")) {
-    tagDropdown.hidden = true;
-  }
-});
 
 accessCheckbox.addEventListener("change", (e) => {
   accessButton.disabled = !e.target.checked;
@@ -934,7 +878,6 @@ window.addEventListener("resize", () => {
 // 네비게이션 및 모바일 메뉴
 function setActiveNavByHash(hash) {
   const targetHash = hash && document.querySelector(hash) ? hash : "#about";
-
   navLinks.forEach(link => {
     if (link.getAttribute("href") === targetHash) {
       link.setAttribute("aria-current", "location");
@@ -946,12 +889,9 @@ function setActiveNavByHash(hash) {
 
 function toggleMobileMenu(forceClose = false) {
   if (!mobileMenuBtn || !mainNavList) return;
-
-  const isCurrentlyOpen = mainNavList.classList.contains("is-open");
-  const shouldOpen = forceClose ? false : !isCurrentlyOpen;
-
+  const shouldOpen = forceClose ? false : !mainNavList.classList.contains("is-open");
   mainNavList.classList.toggle("is-open", shouldOpen);
-  mobileMenuBtn.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+  mobileMenuBtn.setAttribute("aria-expanded", String(shouldOpen));
   mobileMenuBtn.textContent = shouldOpen ? "메뉴 닫기" : "메뉴 열기";
 }
 
@@ -967,18 +907,12 @@ navLinks.forEach(link => {
 });
 
 ["hashchange", "popstate"].forEach(eventName => {
-  window.addEventListener(eventName, () => {
-    setActiveNavByHash(window.location.hash);
-  });
+  window.addEventListener(eventName, () => setActiveNavByHash(window.location.hash));
 });
 
 function syncNavOnScroll() {
   if (stickyNav) {
-    if (stickyNav.getBoundingClientRect().top <= 1) {
-      stickyNav.classList.add("is-stuck");
-    } else {
-      stickyNav.classList.remove("is-stuck");
-    }
+    stickyNav.classList.toggle("is-stuck", stickyNav.getBoundingClientRect().top <= 1);
   }
 
   if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
@@ -988,12 +922,8 @@ function syncNavOnScroll() {
   }
 
   const scrollPosition = window.scrollY + 140;
-
   pageSections.forEach(section => {
-    const sectionTop = section.offsetTop;
-    const sectionHeight = section.offsetHeight;
-
-    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+    if (scrollPosition >= section.offsetTop && scrollPosition < section.offsetTop + section.offsetHeight) {
       setActiveNavByHash(`#${section.id}`);
     }
   });
@@ -1017,7 +947,7 @@ function renderFilterButtons() {
   allBtn.type = "button";
   allBtn.className = "filter_btn filter-all";
   allBtn.textContent = "전체";
-  allBtn.setAttribute("aria-pressed", selectedFilterTag === "ALL" ? "true" : "false");
+  allBtn.setAttribute("aria-pressed", String(selectedFilterTag === "ALL"));
   allBtn.addEventListener("click", () => {
     selectedFilterTag = "ALL";
     updateFilterUI();
@@ -1029,7 +959,7 @@ function renderFilterButtons() {
     btn.type = "button";
     btn.className = `filter_btn tag-${colorKey}`;
     btn.textContent = tagName;
-    btn.setAttribute("aria-pressed", selectedFilterTag === tagName ? "true" : "false");
+    btn.setAttribute("aria-pressed", String(selectedFilterTag === tagName));
     btn.addEventListener("click", () => {
       selectedFilterTag = tagName;
       updateFilterUI();
@@ -1053,7 +983,6 @@ function updateFilterResultInfo() {
     filterResultInfo.classList.remove("is-empty");
   } else {
     const matchedCount = allItems.filter(item => item.tag === selectedFilterTag).length;
-
     if (matchedCount === 0) {
       filterResultInfo.textContent = `선택한 '${selectedFilterTag}' 태그에 해당하는 일정이 없습니다.`;
       filterResultInfo.classList.add("is-empty");
@@ -1076,6 +1005,5 @@ renderInitialTags();
 updateFilterUI();
 checkOnboardingStatus();
 initNavigation();
-initModalSystem();
+initGlobalClickAndKeySystem();
 initTabSystem();
-initAccordionSystem();
