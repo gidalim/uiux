@@ -6,10 +6,6 @@ const tagList = document.querySelector("#tagList");
 const tagMessage = document.querySelector("#tagMessage");
 const tagDropdown = document.querySelector("#tagDropdown");
 const tagCountBadge = document.querySelector("#tagCountBadge");
-const newTagColorBtn = document.querySelector("#newTagColorBtn");
-const newTagColorSwatch = document.querySelector("#newTagColorSwatch");
-const newTagColorLabel = document.querySelector("#newTagColorLabel");
-const newTagColorMenu = document.querySelector("#newTagColorMenu");
 
 const themeButton = document.querySelector("#themeButton");
 const calendarTitle = document.querySelector("#calendarTitle");
@@ -116,61 +112,6 @@ let Schedules = {
     { text: "UI/UX 중간 과제 제출", tag: "과제", color: "green" }
   ]
 };
-
-function updatePendingNewTagColorUI() {
-  if (!newTagColorSwatch || !newTagColorLabel) return;
-  newTagColorSwatch.className = `notion_color_swatch tag-${pendingNewTagColor}`;
-  newTagColorLabel.textContent = TAG_COLOR_LABELS[pendingNewTagColor];
-}
-
-function renderNewTagColorMenu() {
-  if (!newTagColorMenu) return;
-  newTagColorMenu.innerHTML = "";
-
-  const menuTitle = document.createElement("div");
-  menuTitle.className = "notion_color_menu_title";
-  menuTitle.textContent = "새 태그 색상";
-  newTagColorMenu.appendChild(menuTitle);
-
-  TAG_COLOR_KEYS.forEach(colorKey => {
-    const optionBtn = document.createElement("button");
-    optionBtn.type = "button";
-    optionBtn.className = "notion_color_option";
-    optionBtn.setAttribute("role", "menuitemradio");
-    optionBtn.setAttribute("aria-checked", String(pendingNewTagColor === colorKey));
-
-    const swatch = document.createElement("span");
-    swatch.className = `notion_color_swatch tag-${colorKey}`;
-
-    const label = document.createElement("span");
-    label.className = "notion_color_name";
-    label.textContent = TAG_COLOR_LABELS[colorKey];
-
-    optionBtn.appendChild(swatch);
-    optionBtn.appendChild(label);
-
-    if (pendingNewTagColor === colorKey) {
-      const check = document.createElement("span");
-      check.className = "notion_color_check";
-      check.textContent = "✓";
-      optionBtn.appendChild(check);
-    }
-
-    optionBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      pendingNewTagColor = colorKey;
-      updatePendingNewTagColorUI();
-      newTagColorMenu.hidden = true;
-      newTagColorBtn.setAttribute("aria-expanded", "false");
-      if (!tagDropdown.hidden) {
-        renderTagDropdown(tagNameInput.value);
-      }
-      tagNameInput.focus();
-    });
-
-    newTagColorMenu.appendChild(optionBtn);
-  });
-}
 
 function makeTagsMessage(tagName, createdTag) {
   return createdTag ? `'${tagName}' 태그를 생성했어요.` : `'${tagName}' 태그가 이미 존재해요.`;
@@ -442,10 +383,6 @@ function initGlobalClickAndKeySystem() {
     if (!e.target.closest(".tag_input_wrapper")) {
       tagDropdown.hidden = true;
     }
-    if (newTagColorMenu && !newTagColorMenu.hidden && !e.target.closest(".new_tag_color_picker")) {
-      newTagColorMenu.hidden = true;
-      newTagColorBtn.setAttribute("aria-expanded", "false");
-    }
     if (openColorMenuTag && !e.target.closest(".notion_tag_chip")) {
       openColorMenuTag = null;
       renderTagList();
@@ -458,10 +395,6 @@ function initGlobalClickAndKeySystem() {
       if (openedModal) {
         closeCommonModal(openedModal);
         return;
-      }
-      if (newTagColorMenu && !newTagColorMenu.hidden) {
-        newTagColorMenu.hidden = true;
-        newTagColorBtn.setAttribute("aria-expanded", "false");
       }
       if (openColorMenuTag) {
         openColorMenuTag = null;
@@ -977,6 +910,39 @@ function renderTagDropdown(filterKeyword = "") {
       createNewTag(trimmed);
     });
     tagDropdown.appendChild(createLi);
+
+    const paletteLi = document.createElement("li");
+    paletteLi.className = "notion_dropdown_palette";
+
+    const paletteLabel = document.createElement("span");
+    paletteLabel.className = "notion_palette_label";
+    paletteLabel.textContent = "색상 선택";
+    paletteLi.appendChild(paletteLabel);
+
+    const swatchesWrap = document.createElement("div");
+    swatchesWrap.className = "notion_palette_swatches";
+
+    TAG_COLOR_KEYS.forEach(colorKey => {
+      const swatchBtn = document.createElement("button");
+      swatchBtn.type = "button";
+      swatchBtn.className = `notion_palette_dot tag-${colorKey}`;
+      if (pendingNewTagColor === colorKey) {
+        swatchBtn.classList.add("is-selected");
+      }
+      swatchBtn.setAttribute("aria-label", `${TAG_COLOR_LABELS[colorKey]} 색상 선택`);
+      swatchBtn.title = TAG_COLOR_LABELS[colorKey];
+      swatchBtn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        pendingNewTagColor = colorKey;
+        renderTagDropdown(tagNameInput.value);
+        tagNameInput.focus();
+      });
+      swatchesWrap.appendChild(swatchBtn);
+    });
+
+    paletteLi.appendChild(swatchesWrap);
+    tagDropdown.appendChild(paletteLi);
   }
 
   tagDropdown.hidden = false;
@@ -1123,16 +1089,6 @@ themeButton.addEventListener("click", () => {
 tagForm.addEventListener("submit", handleTagSubmit);
 tagNameInput.addEventListener("focus", () => renderTagDropdown(tagNameInput.value));
 tagNameInput.addEventListener("input", (e) => renderTagDropdown(e.target.value));
-
-if (newTagColorBtn && newTagColorMenu) {
-  newTagColorBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const shouldOpen = newTagColorMenu.hidden;
-    if (shouldOpen) renderNewTagColorMenu();
-    newTagColorMenu.hidden = !shouldOpen;
-    newTagColorBtn.setAttribute("aria-expanded", String(shouldOpen));
-  });
-}
 
 startTutorialBtn.addEventListener("click", openTutorial);
 nextStepBtn.addEventListener("click", goToNextStep);
@@ -1490,7 +1446,6 @@ function updateFilterUI() {
 }
 
 // 초기 실행
-updatePendingNewTagColorUI();
 setActiveCalendarTab(currentViewMode, false);
 updateFilterUI();
 initNavigation();
