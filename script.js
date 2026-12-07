@@ -177,7 +177,7 @@ function renderTagList() {
   entries.forEach(([tagName, tagColor]) => {
     const chipLi = document.createElement("li");
     chipLi.className = `notion_tag_chip tag-${tagColor}`;
-    if (selectedFilterTag === tagName) {
+    if (openColorMenuTag === tagName) {
       chipLi.classList.add("is-active");
     }
 
@@ -185,23 +185,10 @@ function renderTagList() {
     labelBtn.type = "button";
     labelBtn.className = "notion_tag_label";
     labelBtn.textContent = tagName;
-    labelBtn.title = selectedFilterTag === tagName ? "클릭하여 필터 해제" : `'${tagName}' 태그로 캘린더 필터링`;
-    labelBtn.addEventListener("click", () => {
-      selectedFilterTag = selectedFilterTag === tagName ? "ALL" : tagName;
-      tagMessage.textContent =
-        selectedFilterTag === "ALL"
-          ? "전체 일정이 표시되도록 필터를 해제했어요."
-          : `'${tagName}' 태그 일정만 강조 표시 중이에요.`;
-      updateFilterUI();
-    });
-
-    const moreBtn = document.createElement("button");
-    moreBtn.type = "button";
-    moreBtn.className = "notion_tag_action notion_tag_more";
-    moreBtn.textContent = "⋯";
-    moreBtn.setAttribute("aria-label", `${tagName} 태그 색상 변경`);
-    moreBtn.setAttribute("aria-expanded", String(openColorMenuTag === tagName));
-    moreBtn.addEventListener("click", (e) => {
+    labelBtn.title = `'${tagName}' 태그 색상 변경`;
+    labelBtn.setAttribute("aria-haspopup", "menu");
+    labelBtn.setAttribute("aria-expanded", String(openColorMenuTag === tagName));
+    labelBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       openColorMenuTag = openColorMenuTag === tagName ? null : tagName;
       renderTagList();
@@ -218,7 +205,6 @@ function renderTagList() {
     });
 
     chipLi.appendChild(labelBtn);
-    chipLi.appendChild(moreBtn);
     chipLi.appendChild(removeBtn);
 
     if (openColorMenuTag === tagName) {
@@ -890,11 +876,9 @@ function renderTagDropdown(filterKeyword = "") {
 
     li.addEventListener("mousedown", (e) => {
       e.preventDefault();
-      selectedFilterTag = tagName;
-      tagMessage.textContent = `'${tagName}' 태그 일정만 강조 표시 중이에요.`;
-      tagNameInput.value = "";
+      tagNameInput.value = tagName;
       tagDropdown.hidden = true;
-      updateFilterUI();
+      tagNameInput.focus();
     });
     tagDropdown.appendChild(li);
   });
