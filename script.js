@@ -229,7 +229,9 @@ function initGlobalClickAndKeySystem() {
       return;
     }
     if (e.target.matches("[data-modal]")) {
-      closeCommonModal(e.target);
+      if (e.target.dataset.backdropClose !== "false") {
+        closeCommonModal(e.target);
+      }
       return;
     }
 
