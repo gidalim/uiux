@@ -22,6 +22,7 @@
 }
 
 body.night-mode {
+    color-scheme: dark;
     --bg-page: #191919;
     --bg-card: #202020;
     --bg-border: #2F2F2F;
@@ -356,11 +357,11 @@ button {
     transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-button:not(.notion_palette_dot):hover {
+button:where(:not(.notion_palette_dot)):hover {
     background-color: var(--primary-btn-hover);
 }
 
-button:not(.notion_palette_dot):active {
+button:where(:not(.notion_palette_dot)):active {
     background-color: var(--bg-card);
     transform: scale(0.98);
 }
@@ -378,7 +379,7 @@ button:not(.notion_palette_dot):active {
     border-radius: 999px;
     font-size: 18px;
     box-shadow: 0 2px 8px rgba(139, 95, 191, 0.08);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
 }
 
 #themeButton:hover {
@@ -396,7 +397,7 @@ button:not(.notion_palette_dot):active {
 }
 
 .btn_text {
-    background: var(--bg-card);
+    background-color: var(--bg-card);
     border: 1px solid var(--input-border);
     color: var(--text-sub);
     font-weight: 600;
@@ -405,7 +406,7 @@ button:not(.notion_palette_dot):active {
     padding: 9px 14px;
     border-radius: 999px;
     white-space: nowrap;
-    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    transition: color 0.5s ease, background-color 0.5s ease, border-color 0.5s ease;
 }
 
 .btn_text:hover {
@@ -1437,6 +1438,10 @@ body.night-mode .modal_card {
     font-size: 12px;
     color: var(--text-sub);
     margin: 2px 0 0 0;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
 }
 
 .modal_actions {
