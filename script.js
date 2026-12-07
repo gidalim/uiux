@@ -1116,10 +1116,73 @@ if (mobileMenuBtn) {
   mobileMenuBtn.addEventListener("click", () => toggleMobileMenu());
 }
 
+let navScrollAnimationId = null;
+
+function cancelNavScrollAnimation() {
+  if (navScrollAnimationId !== null) {
+    cancelAnimationFrame(navScrollAnimationId);
+    navScrollAnimationId = null;
+  }
+}
+
+function smoothScrollToTarget(targetEl) {
+  if (!targetEl) return;
+  cancelNavScrollAnimation();
+
+  const navOffset = stickyNav ? stickyNav.offsetHeight + 16 : 76;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const startY = window.scrollY;
+  const targetY = Math.min(maxScroll, Math.max(0, targetEl.getBoundingClientRect().top + startY - navOffset));
+  const distance = targetY - startY;
+
+  if (Math.abs(distance) < 2) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo({ top: targetY, behavior: "instant" });
+    return;
+  }
+
+  const duration = Math.min(800, Math.max(480, Math.abs(distance) * 0.45));
+  const startTime = performance.now();
+
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const nextY = startY + distance * easeInOutCubic(progress);
+
+    window.scrollTo({ top: nextY, behavior: "instant" });
+
+    if (progress < 1) {
+      navScrollAnimationId = requestAnimationFrame(step);
+    } else {
+      navScrollAnimationId = null;
+      syncNavOnScroll();
+    }
+  }
+
+  navScrollAnimationId = requestAnimationFrame(step);
+}
+
+window.addEventListener("wheel", cancelNavScrollAnimation, { passive: true });
+window.addEventListener("touchstart", cancelNavScrollAnimation, { passive: true });
+
 navLinks.forEach(link => {
-  link.addEventListener("click", () => {
-    setActiveNavByHash(link.getAttribute("href"));
+  link.addEventListener("click", (e) => {
+    const hash = link.getAttribute("href");
+    const targetEl = hash ? document.querySelector(hash) : null;
+    if (!targetEl) return;
+
+    e.preventDefault();
     toggleMobileMenu(true);
+    setActiveNavByHash(hash);
+
+    if (window.location.hash !== hash) {
+      history.pushState(null, "", hash);
+    }
+
+    smoothScrollToTarget(targetEl);
   });
 });
 
@@ -1131,6 +1194,8 @@ function syncNavOnScroll() {
   if (stickyNav) {
     stickyNav.classList.toggle("is-stuck", stickyNav.getBoundingClientRect().top <= 1);
   }
+
+  if (navScrollAnimationId !== null) return;
 
   if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 20) {
     const lastSection = pageSections[pageSections.length - 1];
