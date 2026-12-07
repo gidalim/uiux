@@ -14,12 +14,6 @@ const prevMonthButton = document.querySelector("#prevMonthButton");
 const nextMonthButton = document.querySelector("#nextMonthButton");
 const calendarWeekdays = document.querySelector(".calendar_weekdays");
 
-const accessCheckbox = document.querySelector("#accessCheckbox");
-const accessButton = document.querySelector("#accessButton");
-const devAccessForm = document.querySelector("#devAccessForm");
-const devLoading = document.querySelector("#devLoading");
-const githubLinkCard = document.querySelector("#githubLinkCard");
-
 // 온보딩 및 튜토리얼 DOM 요소
 const onboardingIntro = document.querySelector("#onboardingIntro");
 const startTutorialBtn = document.querySelector("#startTutorialBtn");
@@ -918,14 +912,8 @@ const TUTORIAL_STEPS = [
   },
   {
     targetSelector: "#tag",
-    title: "태그 자동완성 및 생성",
-    desc: "입력창을 클릭하면 기존 태그 목록이 펼쳐지며, 검색 및 새 태그 등록이 가능해요.",
-    position: "bottom"
-  },
-  {
-    targetSelector: "#detail",
-    title: "개발자 페이지 체크박스 연동",
-    desc: "하단의 체크박스를 통해 깃허브 소스코드를 확인할 수 있어요.",
+    title: "태그 검색·생성 및 색상 변경",
+    desc: "입력창에서 태그를 검색하거나 추가하고, 생성된 태그를 클릭해 색상을 바로 변경할 수 있어요.",
     position: "top"
   }
 ];
@@ -1055,23 +1043,6 @@ themeButton.addEventListener("click", () => {
 tagForm.addEventListener("submit", handleTagSubmit);
 tagNameInput.addEventListener("focus", () => renderTagDropdown(tagNameInput.value));
 tagNameInput.addEventListener("input", (e) => renderTagDropdown(e.target.value));
-
-accessCheckbox.addEventListener("change", (e) => {
-  accessButton.disabled = !e.target.checked;
-});
-
-devAccessForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (!accessCheckbox.checked) return;
-
-  devAccessForm.hidden = true;
-  devLoading.hidden = false;
-
-  setTimeout(() => {
-    devLoading.hidden = true;
-    githubLinkCard.hidden = false;
-  }, 1200);
-});
 
 startTutorialBtn.addEventListener("click", openTutorial);
 nextStepBtn.addEventListener("click", goToNextStep);

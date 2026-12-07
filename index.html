@@ -35,7 +35,6 @@
         <li><a href="#about">서비스 소개</a></li>
         <li><a href="#calendar">일정 캘린더</a></li>
         <li><a href="#tag">태그 관리</a></li>
-        <li><a href="#detail">개발자 정보</a></li>
       </ul>
     </div>
   </nav>
@@ -183,34 +182,27 @@
         <ol class="tagList" id="tagList"></ol>
       </div>
     </section>
-
-    <section id="detail">
-      <h2>개발자 페이지</h2>
-      <p>깃허브에서 프로젝트 소스 코드를 확인 할 수 있어요</p>
-      <div class="developer_box">
-        <form id="devAccessForm" class="dev_form">
-          <label class="dev_checkbox_label" for="accessCheckbox">
-            <input type="checkbox" id="accessCheckbox">
-            <span>페이지에 방문하시겠어요?</span>
-          </label>
-          <button type="submit" id="accessButton" disabled>깃허브 링크 확인</button>
-        </form>
-        <div id="devLoading" class="dev_loading" hidden aria-live="polite">
-          <div class="spinner" aria-hidden="true"></div>
-          <p>개발자 정보를 불러오는 중입니다...</p>
-        </div>
-        <div id="githubLinkCard" class="github_link_card" hidden>
-          <a href="https://github.com/gidalim/uiux" target="_blank" rel="noopener noreferrer" aria-label="개발자 GitHub 저장소로 이동 (새 창)">
-            <img src="assets/images/github_mark.png" alt="GitHub 공식 로고">
-            <span>GitHub 저장소 방문하기</span>
-          </a>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer>
-    <small>2026 하반기 캘린더 프로젝트</small>
+  <footer class="site_footer">
+    <div class="footer_inner">
+      <div class="footer_brand">
+        <strong class="footer_title">캘린더 서비스</strong>
+        <small class="footer_copy">© 2026 하반기 캘린더 프로젝트. All rights reserved.</small>
+      </div>
+      <div class="footer_links">
+        <a
+          href="https://github.com/gidalim/uiux"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer_social_link"
+          aria-label="GitHub 저장소로 이동 (새 창)"
+          title="GitHub 저장소"
+        >
+          <img src="assets/images/github_mark.png" alt="GitHub">
+        </a>
+      </div>
+    </div>
   </footer>
 
   <!-- 온보딩 인트로 (공통 data-modal 적용) -->
@@ -231,7 +223,7 @@
     <div id="spotlightBox" class="spotlight_box" title="클릭하여 다음 단계로 이동"></div>
     <div id="tutorialTooltip" class="tutorial_tooltip" role="region" aria-live="polite">
       <div class="tooltip_header">
-        <span id="tutorialStepBadge" class="step_badge">Step 1/3</span>
+        <span id="tutorialStepBadge" class="step_badge">Step 1/2</span>
         <button id="closeTutorialBtn" type="button" class="btn_close" aria-label="튜토리얼 종료">✕</button>
       </div>
       <h3 id="tutorialTitle">제목</h3>
