@@ -14,12 +14,16 @@
   <!-- 키보드 사용자를 위한 본문 바로가기 링크 -->
   <a href="#mainContent" class="skip_link">본문 바로가기</a>
 
-  <header>
-    <h1>캘린더 서비스</h1>
-    <p>과제와 학습일정을 정리합니다</p>
-    <div class="header_controls">
-      <button id="themeButton" type="button" aria-label="테마 전환 (현재 라이트 모드)">☀️</button>
-      <button id="restartTutorialBtn" type="button" class="btn_text">튜토리얼 다시 보기</button>
+  <header class="site_header">
+    <div class="header_top">
+      <div class="header_title_group">
+        <h1>캘린더 서비스</h1>
+        <p class="header_subtitle">과제와 학습 일정을 한눈에, 깔끔하게 정리해 보세요</p>
+      </div>
+      <div class="header_controls">
+        <button id="restartTutorialBtn" type="button" class="btn_text">튜토리얼 다시 보기</button>
+        <button id="themeButton" type="button" aria-label="테마 전환 (현재 라이트 모드)" title="라이트 / 다크 모드 전환">☀️</button>
+      </div>
     </div>
   </header>
 
@@ -64,9 +68,12 @@
           <select id="scheduleTagSelect"></select>
         </div>
         <div class="form_group checkbox_group">
-          <label class="dev_checkbox_label" for="isRangeCheckbox">
-            <input type="checkbox" id="isRangeCheckbox">
-            <span>기간 일정으로 등록 (시험기간/프로젝트)</span>
+          <label class="dev_checkbox_label range_toggle_card" for="isRangeCheckbox">
+            <div class="range_toggle_text">
+              <span class="range_toggle_title">기간 일정으로 등록</span>
+              <span class="range_toggle_sub">시험기간·프로젝트 등 여러 날에 걸쳐 반복 등록</span>
+            </div>
+            <input type="checkbox" id="isRangeCheckbox" class="toggle_switch_input">
           </label>
         </div>
         <div id="rangeDateArea" class="form_group range_date_area" hidden>
@@ -80,7 +87,10 @@
         </div>
       </form>
       <div id="existingScheduleArea" class="existing_schedule_area" hidden>
-        <h4>등록된 일정 (클릭 또는 엔터 키로 삭제)</h4>
+        <div class="existing_schedule_header">
+          <h4>등록된 일정</h4>
+          <span class="existing_schedule_tip">항목을 클릭하면 삭제돼요</span>
+        </div>
         <ul id="existingScheduleList" class="existing_schedule_list"></ul>
       </div>
     </div>
@@ -174,6 +184,21 @@
         <div class="tag_input_wrapper">
           <input type="text" id="tag_name" name="tag_name" placeholder="옵션 검색 또는 새 태그 생성..." autocomplete="off">
           <ul class="tag_dropdown" id="tagDropdown" hidden></ul>
+        </div>
+        <div class="new_tag_color_picker">
+          <button
+            type="button"
+            id="newTagColorBtn"
+            class="new_tag_color_btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="새 태그 색상 선택"
+            title="새 태그 색상 선택"
+          >
+            <span id="newTagColorSwatch" class="notion_color_swatch tag-purple"></span>
+            <span id="newTagColorLabel">보라</span>
+          </button>
+          <div id="newTagColorMenu" class="notion_color_menu new_tag_color_menu" role="menu" aria-label="새 태그 색상 선택" hidden></div>
         </div>
         <button id="tagSubmitButton" type="submit">추가</button>
       </form>

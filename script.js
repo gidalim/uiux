@@ -6,6 +6,10 @@ const tagList = document.querySelector("#tagList");
 const tagMessage = document.querySelector("#tagMessage");
 const tagDropdown = document.querySelector("#tagDropdown");
 const tagCountBadge = document.querySelector("#tagCountBadge");
+const newTagColorBtn = document.querySelector("#newTagColorBtn");
+const newTagColorSwatch = document.querySelector("#newTagColorSwatch");
+const newTagColorLabel = document.querySelector("#newTagColorLabel");
+const newTagColorMenu = document.querySelector("#newTagColorMenu");
 
 const themeButton = document.querySelector("#themeButton");
 const calendarTitle = document.querySelector("#calendarTitle");
@@ -79,6 +83,7 @@ let isSubmitTag = false;
 let selectedFilterTag = "ALL";
 let lastFocusedElement = null;
 let openColorMenuTag = null;
+let pendingNewTagColor = "purple";
 
 const TAG_COLOR_KEYS = ["gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"];
 const TAG_COLOR_LABELS = {
@@ -112,8 +117,59 @@ let Schedules = {
   ]
 };
 
-function getRandomColor() {
-  return TAG_COLOR_KEYS[Math.floor(Math.random() * TAG_COLOR_KEYS.length)];
+function updatePendingNewTagColorUI() {
+  if (!newTagColorSwatch || !newTagColorLabel) return;
+  newTagColorSwatch.className = `notion_color_swatch tag-${pendingNewTagColor}`;
+  newTagColorLabel.textContent = TAG_COLOR_LABELS[pendingNewTagColor];
+}
+
+function renderNewTagColorMenu() {
+  if (!newTagColorMenu) return;
+  newTagColorMenu.innerHTML = "";
+
+  const menuTitle = document.createElement("div");
+  menuTitle.className = "notion_color_menu_title";
+  menuTitle.textContent = "새 태그 색상";
+  newTagColorMenu.appendChild(menuTitle);
+
+  TAG_COLOR_KEYS.forEach(colorKey => {
+    const optionBtn = document.createElement("button");
+    optionBtn.type = "button";
+    optionBtn.className = "notion_color_option";
+    optionBtn.setAttribute("role", "menuitemradio");
+    optionBtn.setAttribute("aria-checked", String(pendingNewTagColor === colorKey));
+
+    const swatch = document.createElement("span");
+    swatch.className = `notion_color_swatch tag-${colorKey}`;
+
+    const label = document.createElement("span");
+    label.className = "notion_color_name";
+    label.textContent = TAG_COLOR_LABELS[colorKey];
+
+    optionBtn.appendChild(swatch);
+    optionBtn.appendChild(label);
+
+    if (pendingNewTagColor === colorKey) {
+      const check = document.createElement("span");
+      check.className = "notion_color_check";
+      check.textContent = "✓";
+      optionBtn.appendChild(check);
+    }
+
+    optionBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pendingNewTagColor = colorKey;
+      updatePendingNewTagColorUI();
+      newTagColorMenu.hidden = true;
+      newTagColorBtn.setAttribute("aria-expanded", "false");
+      if (!tagDropdown.hidden) {
+        renderTagDropdown(tagNameInput.value);
+      }
+      tagNameInput.focus();
+    });
+
+    newTagColorMenu.appendChild(optionBtn);
+  });
 }
 
 function makeTagsMessage(tagName, createdTag) {
@@ -141,15 +197,24 @@ function deleteTag(tagName) {
   if (!(tagName in Tags)) return;
   const usedCount = getTagScheduleCount(tagName);
   const confirmMsg = usedCount > 0
-    ? `'${tagName}' 태그는 현재 ${usedCount}건의 일정에 연결되어 있어요. 태그 목록에서 삭제할까요?`
+    ? `'${tagName}' 태그는 현재 ${usedCount}건의 일정에 연결되어 있어요.\n태그를 삭제하면 연결된 일정도 함께 삭제돼요. 계속할까요?`
     : `'${tagName}' 태그를 삭제할까요?`;
 
   if (!confirm(confirmMsg)) return;
 
   delete Tags[tagName];
+  Object.keys(Schedules).forEach(dateKey => {
+    Schedules[dateKey] = Schedules[dateKey].filter(item => item.tag !== tagName);
+    if (Schedules[dateKey].length === 0) {
+      delete Schedules[dateKey];
+    }
+  });
+
   if (selectedFilterTag === tagName) selectedFilterTag = "ALL";
   if (openColorMenuTag === tagName) openColorMenuTag = null;
-  tagMessage.textContent = `'${tagName}' 태그를 삭제했어요.`;
+  tagMessage.textContent = usedCount > 0
+    ? `'${tagName}' 태그와 연결된 일정 ${usedCount}건을 함께 삭제했어요.`
+    : `'${tagName}' 태그를 삭제했어요.`;
   updateFilterUI();
 }
 
@@ -377,6 +442,10 @@ function initGlobalClickAndKeySystem() {
     if (!e.target.closest(".tag_input_wrapper")) {
       tagDropdown.hidden = true;
     }
+    if (newTagColorMenu && !newTagColorMenu.hidden && !e.target.closest(".new_tag_color_picker")) {
+      newTagColorMenu.hidden = true;
+      newTagColorBtn.setAttribute("aria-expanded", "false");
+    }
     if (openColorMenuTag && !e.target.closest(".notion_tag_chip")) {
       openColorMenuTag = null;
       renderTagList();
@@ -389,6 +458,10 @@ function initGlobalClickAndKeySystem() {
       if (openedModal) {
         closeCommonModal(openedModal);
         return;
+      }
+      if (newTagColorMenu && !newTagColorMenu.hidden) {
+        newTagColorMenu.hidden = true;
+        newTagColorBtn.setAttribute("aria-expanded", "false");
       }
       if (openColorMenuTag) {
         openColorMenuTag = null;
@@ -458,12 +531,15 @@ function renderExistingSchedules(dateKey) {
   existingScheduleArea.hidden = false;
   list.forEach((item, index) => {
     const li = document.createElement("li");
-    li.className = `existing_schedule_item tag-${item.color}`;
+    li.className = "existing_schedule_item";
     li.setAttribute("tabindex", "0");
     li.setAttribute("role", "button");
     li.setAttribute("aria-label", `${item.tag} 태그 일정: ${item.text}, 클릭 또는 엔터로 삭제`);
     li.innerHTML = `
-      <span>[${item.tag}] ${item.text}</span>
+      <span class="existing_item_main">
+        <span class="existing_tag_pill tag-${item.color}">${item.tag}</span>
+        <span class="existing_item_text">${item.text}</span>
+      </span>
       <span class="delete_hint">삭제</span>
     `;
 
@@ -606,8 +682,7 @@ function createNewTag(rawName) {
   if (tagName in Tags) {
     tagMessage.textContent = makeTagsMessage(tagName, false);
   } else {
-    const randomColor = getRandomColor();
-    Tags[tagName] = randomColor;
+    Tags[tagName] = pendingNewTagColor;
     tagMessage.textContent = makeTagsMessage(tagName, true);
     updateFilterUI();
     lockSubmitButton();
@@ -886,11 +961,16 @@ function renderTagDropdown(filterKeyword = "") {
     createLabel.textContent = "생성";
 
     const previewPill = document.createElement("span");
-    previewPill.className = "notion_tag_pill tag-purple";
+    previewPill.className = `notion_tag_pill tag-${pendingNewTagColor}`;
     previewPill.textContent = trimmed;
+
+    const colorHint = document.createElement("span");
+    colorHint.className = "notion_dropdown_meta";
+    colorHint.textContent = `${TAG_COLOR_LABELS[pendingNewTagColor]} · 클릭하여 생성`;
 
     createLi.appendChild(createLabel);
     createLi.appendChild(previewPill);
+    createLi.appendChild(colorHint);
 
     createLi.addEventListener("mousedown", (e) => {
       e.preventDefault();
@@ -1043,6 +1123,16 @@ themeButton.addEventListener("click", () => {
 tagForm.addEventListener("submit", handleTagSubmit);
 tagNameInput.addEventListener("focus", () => renderTagDropdown(tagNameInput.value));
 tagNameInput.addEventListener("input", (e) => renderTagDropdown(e.target.value));
+
+if (newTagColorBtn && newTagColorMenu) {
+  newTagColorBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const shouldOpen = newTagColorMenu.hidden;
+    if (shouldOpen) renderNewTagColorMenu();
+    newTagColorMenu.hidden = !shouldOpen;
+    newTagColorBtn.setAttribute("aria-expanded", String(shouldOpen));
+  });
+}
 
 startTutorialBtn.addEventListener("click", openTutorial);
 nextStepBtn.addEventListener("click", goToNextStep);
@@ -1400,6 +1490,7 @@ function updateFilterUI() {
 }
 
 // 초기 실행
+updatePendingNewTagColorUI();
 setActiveCalendarTab(currentViewMode, false);
 updateFilterUI();
 initNavigation();
