@@ -161,20 +161,27 @@
     </section>
 
     <section id="tag" class="tag_box">
-      <h2>태그</h2> 
-      <h3>태그 생성</h3>
-      <form id="tag_form">
-        <label for="tag_name">태그 이름</label>
+      <div class="tag_section_header">
+        <div>
+          <h2>태그</h2>
+          <p id="tagMessage" class="tag_helper_text" aria-live="polite">
+            태그를 클릭해 일정을 필터링하거나, ⋯ 버튼으로 색상을 변경할 수 있어요.
+          </p>
+        </div>
+        <span id="tagCountBadge" class="tag_count_badge">총 3개</span>
+      </div>
+      <form id="tag_form" class="notion_tag_form">
+        <label for="tag_name" class="sr_only">태그 이름</label>
         <div class="tag_input_wrapper">
-          <input type="text" id="tag_name" name="tag_name" placeholder="이름을 작성해주세요">
+          <input type="text" id="tag_name" name="tag_name" placeholder="옵션 검색 또는 새 태그 생성..." autocomplete="off">
           <ul class="tag_dropdown" id="tagDropdown" hidden></ul>
         </div>
-        <button id="tagSubmitButton" type="submit">만들기</button>
+        <button id="tagSubmitButton" type="submit">추가</button>
       </form>
-      <p id="tagMessage" aria-live="polite">
-        하단의 태그를 사용하여 일정을 구분합니다.
-      </p>
-      <ol class="tagList" id="tagList"></ol>  
+      <div class="notion_tag_board">
+        <span class="notion_board_label">생성된 태그</span>
+        <ol class="tagList" id="tagList"></ol>
+      </div>
     </section>
 
     <section id="detail">
