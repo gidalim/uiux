@@ -296,7 +296,7 @@ function openScheduleModal(dateKey, displayDateStr, isRestoring = false) {
     const savedDraft = readDraft();
     if (savedDraft && savedDraft.dateKey === dateKey) {
       applyDraftToForm(savedDraft);
-      draftStatus.textContent = "작성 중이던 내용을 불러왔어요. 이어서 작성하세요.";
+      draftStatus.textContent = "작성 중이던 내용을 불러왔어요.";
       draftDiscardBtn.hidden = false;
     }
   }
@@ -1144,7 +1144,7 @@ function restoreDraft() {
   openScheduleModal(draft.dateKey, draft.displayDateStr || fallbackDisplay, true);
   applyDraftToForm(draft);
 
-  draftStatus.textContent = "작성 내용을 불러왔어요. 이어서 작성하세요.";
+  draftStatus.textContent = "작성 내용을 불러왔어요!";
   draftDiscardBtn.hidden = false;
   return true;
 }
@@ -1169,7 +1169,7 @@ draftDiscardBtn.addEventListener("click", () => {
   scheduleEndDate.disabled = true;
   scheduleEndDate.value = "";
 
-  draftStatus.textContent = "처음부터 입력할 수 있어요.";
+  draftStatus.textContent = "처음부터 입력할 수 있어요!";
   scheduleText.focus();
 });
 
