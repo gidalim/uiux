@@ -33,16 +33,16 @@ body.night-mode {
     --primary-btn-hover: #5B3884;
     --input-border: #4A3E54;    
 
-    /* 나이트 모드 태그 색상 */
-    --tag-gray-bg: #2F2F2F;   --tag-gray-text: #9B9A97;
-    --tag-brown-bg: #432E27;  --tag-brown-text: #BA856F;
-    --tag-orange-bg: #492F24; --tag-orange-text: #C77D48;
-    --tag-yellow-bg: #40361F; --tag-yellow-text: #CA984D;
-    --tag-green-bg: #27382B;  --tag-green-text: #529E72;
-    --tag-blue-bg: #1F3849;   --tag-blue-text: #5E87C9;
-    --tag-purple-bg: #3B2D4A; --tag-purple-text: #9D68D3;
-    --tag-pink-bg: #4E2C3F;   --tag-pink-text: #C15C93;
-    --tag-red-bg: #522E2A;    --tag-red-text: #EB5757;
+    /* 나이트 모드 태그 색상 (고대비 파스텔 톤) */
+    --tag-gray-bg: #323235;   --tag-gray-text: #E5E4E0;
+    --tag-brown-bg: #46312A;  --tag-brown-text: #F0C6B4;
+    --tag-orange-bg: #4D3222; --tag-orange-text: #FFB98A;
+    --tag-yellow-bg: #473B1E; --tag-yellow-text: #F9DC8C;
+    --tag-green-bg: #233B2C;  --tag-green-text: #8BE0AD;
+    --tag-blue-bg: #1D384F;   --tag-blue-text: #93C5FD;
+    --tag-purple-bg: #3C2B52; --tag-purple-text: #D8B4FE;
+    --tag-pink-bg: #502840;   --tag-pink-text: #F9A8D4;
+    --tag-red-bg: #54292A;    --tag-red-text: #FCA5A5;
 }
 
 *,
@@ -1197,6 +1197,19 @@ body.night-mode .notion_palette_dot {
 .tag-purple { background-color: var(--tag-purple-bg); color: var(--tag-purple-text); }
 .tag-pink   { background-color: var(--tag-pink-bg);   color: var(--tag-pink-text); }
 .tag-red    { background-color: var(--tag-red-bg);    color: var(--tag-red-text); }
+
+body.night-mode .notion_tag_chip,
+body.night-mode .notion_tag_pill,
+body.night-mode .schedule_badge,
+body.night-mode .existing_tag_pill,
+body.night-mode .filter_btn:not(.filter-all):not([aria-pressed="true"]) {
+    border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+}
+
+body.night-mode .notion_palette_dot,
+body.night-mode .notion_color_swatch {
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+}
 
 /* 일정 등록 모달 */
 .modal_backdrop,
