@@ -88,11 +88,11 @@ const _todayKey = formatDateKey(_initToday.getFullYear(), _initToday.getMonth(),
 
 let Schedules = {
   [_todayKey]: [
-    { id: 1, text: "UI/UX 과제 제출하기", tag: "과제", color: "green" },
-    { id: 2, text: "웹 프로그래밍 강의 수강", tag: "강의", color: "blue" }
+    { text: "UI/UX 과제 제출하기", tag: "과제", color: "green" },
+    { text: "웹 프로그래밍 강의 수강", tag: "강의", color: "blue" }
   ],
   "2026-10-25": [
-    { id: 3, text: "UI/UX 중간 과제 제출", tag: "과제", color: "green" }
+    { text: "UI/UX 중간 과제 제출", tag: "과제", color: "green" }
   ]
 };
 
@@ -376,7 +376,6 @@ scheduleForm.addEventListener("submit", (e) => {
 
           if (!Schedules[k].some(item => item.text.toLowerCase() === text.toLowerCase())) {
             Schedules[k].push({
-              id: Date.now() + Math.random(),
               text,
               tag: selectedTag,
               color: tagColor
@@ -387,7 +386,6 @@ scheduleForm.addEventListener("submit", (e) => {
       } else {
         if (!Schedules[selectedDateKey]) Schedules[selectedDateKey] = [];
         Schedules[selectedDateKey].push({
-          id: Date.now(),
           text,
           tag: selectedTag,
           color: tagColor
@@ -407,12 +405,12 @@ scheduleForm.addEventListener("submit", (e) => {
 function lockSubmitButton() {
   isSubmitTag = true;
   tagSubmitButton.disabled = true;
-  tagSubmitButton.classList.add("is-success", "disabled");
+  tagSubmitButton.classList.add("is-success");
 
   setTimeout(() => {
     isSubmitTag = false;
     tagSubmitButton.disabled = false;
-    tagSubmitButton.classList.remove("is-success", "disabled");
+    tagSubmitButton.classList.remove("is-success");
     tagNameInput.focus();
   }, 500);
 }
@@ -514,7 +512,7 @@ function renderCalendar() {
   calendarList.innerHTML = "";
 
   if (currentViewMode === "month") {
-    calendarWeekdays.classList.remove("is-hidden");
+    calendarWeekdays.hidden = false;
     calendarList.classList.remove("week-mode", "day-mode");
     calendarTitle.textContent = `${currentYear}년 ${currentMonth + 1}월`;
 
@@ -524,7 +522,7 @@ function renderCalendar() {
 
     for (let i = firstDay - 1; i >= 0; i--) {
       const li = document.createElement("li");
-      li.className = "calendar_box prev-month";
+      li.className = "calendar_box other-month";
       li.textContent = prevLastDate - i;
       calendarList.appendChild(li);
     }
@@ -542,7 +540,7 @@ function renderCalendar() {
       calendarList.appendChild(li);
     }
   } else if (currentViewMode === "week") {
-    calendarWeekdays.classList.remove("is-hidden");
+    calendarWeekdays.hidden = false;
     calendarList.classList.remove("day-mode");
     calendarList.classList.add("week-mode");
 
@@ -559,7 +557,7 @@ function renderCalendar() {
       );
     }
   } else {
-    calendarWeekdays.classList.add("is-hidden");
+    calendarWeekdays.hidden = true;
     calendarList.classList.remove("week-mode");
     calendarList.classList.add("day-mode");
 
@@ -621,14 +619,14 @@ function renderCalendar() {
 // ==========================================
 // 재사용 UI 컴포넌트 2: 공통 탭(Tabs) 시스템
 // ==========================================
-function setActiveCalendarTab(mode) {
+function setActiveCalendarTab(mode, shouldRender = true) {
   currentViewMode = mode;
   document.querySelectorAll('.view_tab_group [role="tab"]').forEach(tab => {
     const isSelected = tab.dataset.view === mode;
     tab.setAttribute("aria-selected", String(isSelected));
     tab.setAttribute("tabindex", isSelected ? "0" : "-1");
   });
-  renderCalendar();
+  if (shouldRender) renderCalendar();
 }
 
 function initTabSystem() {
@@ -724,7 +722,6 @@ function openTutorial() {
 
 function completeOnboarding() {
   sessionStorage.setItem("calendar_service_visited", "true");
-  onboardingIntro.hidden = true;
   tutorialOverlay.hidden = true;
   document.body.classList.remove("scroll-lock");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1000,7 +997,7 @@ function updateFilterUI() {
 }
 
 // 초기 실행
-setActiveCalendarTab(currentViewMode);
+setActiveCalendarTab(currentViewMode, false);
 renderInitialTags();
 updateFilterUI();
 checkOnboardingStatus();

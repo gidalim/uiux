@@ -432,10 +432,6 @@ button:active {
     font-size: 14px;
 }
 
-.calendar_weekdays.is-hidden {
-    display: none !important;
-}
-
 .calendar_list {
     list-style-type: none;
     padding-left: 0;
@@ -464,7 +460,7 @@ button:active {
     transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, transform 0.2s ease;
 }
 
-.calendar_box:hover:not(.other-month):not(.prev-month) {
+.calendar_box:hover:not(.other-month) {
     border-color: var(--accent-purple);
     transform: translateY(-2px);
 }
@@ -475,8 +471,7 @@ button:active {
     font-size: 18px;
 }
 
-.calendar_box.other-month,
-.calendar_box.prev-month {
+.calendar_box.other-month {
     opacity: 0.35;
 }
 
@@ -687,18 +682,15 @@ body.night-mode .tagList li {
 
 #tagSubmitButton {
     color: #fdfdfd;
-    background-color: var(--primary-btn);
     transition: background-color 0.25s ease, transform 0.15s ease, opacity 0.25s ease;
 }
 
 #tagSubmitButton.is-success {
     color: #245c3a;
-    background-color: var(--bg-card);
     border: 1px solid var(--input-border);
     font-weight: 700;
 }
 
-#tagSubmitButton.disabled,
 #tagSubmitButton:disabled,
 #accessButton:disabled {
     cursor: not-allowed;
@@ -764,7 +756,8 @@ body.night-mode .tagList li {
 .tag-red    { background-color: var(--tag-red-bg);    color: var(--tag-red-text); }
 
 /* 일정 등록 모달 */
-.modal_backdrop {
+.modal_backdrop,
+.onboarding_backdrop {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.65);
@@ -773,6 +766,9 @@ body.night-mode .tagList li {
     align-items: center;
     justify-content: center;
     padding: 20px;
+}
+
+.modal_backdrop {
     z-index: 1050;
     animation: fadeIn 0.25s ease-out;
 }
@@ -1100,14 +1096,6 @@ body.night-mode .tagList li {
 
 /* 온보딩 및 튜토리얼 */
 .onboarding_backdrop {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
     z-index: 1000;
     animation: fadeIn 0.3s ease-out;
 }
@@ -1453,7 +1441,6 @@ body.scroll-lock {
 
     .intro_actions {
         flex-direction: column;
-        gap: 10px;
     }
 
     .intro_actions button {
@@ -1484,27 +1471,14 @@ body.scroll-lock {
     }
 
     .tooltip_footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
         gap: 8px;
-    }
-
-    .tooltip_right_btns {
-        display: flex;
-        gap: 8px;
-        align-items: center;
     }
 
     .tutorial_tooltip button {
-        width: auto;
-        min-height: auto;
         white-space: nowrap;
-        margin: 0;
     }
 
     .btn_nav {
-        font-size: 13px;
         padding: 8px 14px;
         border-radius: 8px;
     }
@@ -1518,12 +1492,10 @@ body.scroll-lock {
         font-size: 13px;
         padding: 8px 16px;
         border-radius: 8px;
-        font-weight: 700;
     }
 
     .btn_close {
         font-size: 18px;
-        padding: 4px;
     }
 
     .modal_card {
